@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNOK PMO Assistant — UiPath</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #F7F6F3;
+  --surface: #FFFFFF;
+  --surface2: #F0EEE9;
+  --border: #E2DFD8;
+  --border2: #C8C4BB;
+  --text: #1C1B18;
+  --text2: #6B6760;
+  --text3: #9E9B95;
+  --blue: #1E5FA8;
+  --blue-bg: #EBF1FA;
+  --blue-light: #D6E4F5;
+  --red: #C0392B;
+  --red-bg: #FAEAEA;
+  --green: #1A7F4B;
+  --green-bg: #E8F5EE;
+  --amber: #92600A;
+  --amber-bg: #FEF3DC;
+  --purple: #5B3FA6;
+  --purple-bg: #F0ECFD;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 1px 3px rgba(0,0,0,.07), 0 4px 12px rgba(0,0,0,.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; font-size: 13px; }
+
+
+
+/* ── NAV ── */
+.nav { width: 56px; background: #1C1B18; display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 4px; flex-shrink: 0; z-index: 10; }
+.nav-logo { width: 32px; height: 32px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.nav-logo span { color: #fff; font-weight: 600; font-size: 13px; letter-spacing: -.5px; }
+.nav-btn { width: 40px; height: 40px; border-radius: 10px; border: none; background: transparent; color: #9E9B95; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; position: relative; }
+.nav-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav-btn.active { background: rgba(255,255,255,.13); color: #fff; }
+.nav-btn i { font-size: 20px; }
+.nav-tip { position: absolute; left: 52px; background: #1C1B18; color: #fff; font-size: 11px; padding: 4px 9px; border-radius: 6px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; border: 1px solid rgba(255,255,255,.1); }
+.nav-btn:hover .nav-tip { opacity: 1; }
+.nav-sep { width: 24px; height: 1px; background: rgba(255,255,255,.1); margin: 4px 0; }
+.nav-bottom { margin-top: auto; }
+
+/* ── LAYOUT ── */
+.app { flex: 1; display: flex; overflow: hidden; }
+.module { display: none; flex: 1; overflow: hidden; }
+.module.active { display: flex; }
+
+/* ── SIDEBAR ── */
+.sidebar { width: 216px; min-width: 216px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; overflow: hidden; }
+.sb-head { padding: 16px 14px 12px; border-bottom: 1px solid var(--border); }
+.sb-proj-lbl { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.sb-proj-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.sb-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.sb-stat { background: var(--surface2); border-radius: var(--radius-sm); padding: 8px 10px; }
+.sb-stat-n { font-size: 20px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.sb-stat-l { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.sb-phases { flex: 1; overflow-y: auto; padding: 6px 0; }
+.ph-group-lbl { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; padding: 8px 14px 3px; }
+.ph-item { display: flex; align-items: center; gap: 9px; padding: 8px 14px; cursor: pointer; border-left: 2px solid transparent; transition: all .15s; }
+.ph-item:hover { background: var(--surface2); }
+.ph-item.active { background: var(--blue-bg); border-left-color: var(--blue); }
+.ph-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.ph-info { min-width: 0; }
+.ph-name { font-size: 12px; font-weight: 500; color: var(--text); }
+.ph-item.active .ph-name { color: var(--blue); }
+.ph-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.sb-foot { padding: 10px 12px; border-top: 1px solid var(--border); }
+.prog-row { display: flex; justify-content: space-between; font-size: 10px; color: var(--text3); margin-bottom: 5px; }
+.prog-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width .4s; }
+
+/* ── MAIN CONTENT ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.main-head { padding: 14px 18px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-shrink: 0; background: var(--surface); }
+.mh-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.mh-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.mh-dates { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.date-lbl { font-size: 10px; color: var(--text3); }
+.date-inp { font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); background: var(--bg); outline: none; }
+.date-inp:focus { border-color: var(--blue); }
+
+/* ── TABS ── */
+.tab-bar { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }
+.tab { font-size: 12px; padding: 9px 16px; cursor: pointer; color: var(--text3); border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 5px; transition: all .15s; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 500; }
+.tab-badge { font-size: 10px; background: var(--red-bg); color: var(--red); border-radius: 8px; padding: 1px 5px; font-weight: 500; }
+
+/* ── CONTENT AREA ── */
+.content { flex: 1; overflow-y: auto; padding: 16px 18px; background: var(--bg); }
+.alert-banner { background: var(--red-bg); border: 1px solid #F5C5C5; border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 12px; font-size: 11px; color: var(--red); display: flex; align-items: center; gap: 7px; }
+
+/* ── STEPS ── */
+.section-lbl { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.step-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 13px; margin-bottom: 7px; transition: border-color .15s; }
+.step-card:hover { border-color: var(--border2); }
+.step-card.done { background: var(--surface2); }
+.step-card.overdue { border-left: 3px solid var(--red); }
+.step-row { display: flex; align-items: flex-start; gap: 10px; }
+.chk { width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; margin-top: 1px; transition: all .2s; }
+.chk.checked { background: var(--green); border-color: var(--green); color: #fff; }
+.step-body { flex: 1; min-width: 0; }
+.step-name { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.4; }
+.step-card.done .step-name { text-decoration: line-through; color: var(--text3); }
+.step-desc { font-size: 11px; color: var(--text2); margin-top: 2px; line-height: 1.5; }
+.step-meta { display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+.stag { font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 500; }
+.t-doc { background: var(--blue-bg); color: var(--blue); }
+.t-mtg { background: var(--amber-bg); color: var(--amber); }
+.t-tec { background: var(--purple-bg); color: var(--purple); }
+.t-app { background: var(--red-bg); color: var(--red); }
+.due-pill { display: flex; align-items: center; gap: 4px; font-size: 10px; padding: 2px 7px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; color: var(--text3); }
+.due-pill.overdue { background: var(--red-bg); color: var(--red); border-color: #F5C5C5; }
+.due-pill.done { background: var(--green-bg); color: var(--green); border-color: #B8E6CE; }
+.due-inp { border: none; background: transparent; font-size: 10px; color: inherit; outline: none; width: 85px; font-family: inherit; }
+.cl-toggle { font-size: 10px; color: var(--text3); cursor: pointer; display: flex; align-items: center; gap: 3px; margin-left: auto; }
+.cl-toggle:hover { color: var(--text); }
+.cl-area { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.cl-row { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; color: var(--text2); }
+.cl-row input[type=checkbox] { margin-top: 2px; accent-color: var(--green); flex-shrink: 0; cursor: pointer; }
+.cl-row label { cursor: pointer; line-height: 1.4; }
+.cl-row.cl-done label { text-decoration: line-through; color: var(--text3); }
+
+/* ── DOCS TAB ── */
+.doc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
+.doc-card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+.doc-icon { font-size: 16px; color: var(--text3); }
+.doc-card-name { font-size: 12px; font-weight: 500; color: var(--text); flex: 1; }
+.doc-status { font-size: 10px; padding: 2px 8px; border-radius: 8px; font-weight: 500; }
+.ds-req { background: var(--red-bg); color: var(--red); }
+.ds-opt { background: var(--amber-bg); color: var(--amber); }
+.ds-done { background: var(--green-bg); color: var(--green); }
+.doc-desc { font-size: 11px; color: var(--text2); margin-bottom: 8px; line-height: 1.5; }
+.doc-upload-lbl { font-size: 11px; padding: 5px 10px; border: 1px dashed var(--border2); border-radius: var(--radius-sm); cursor: pointer; color: var(--text2); display: inline-flex; align-items: center; gap: 5px; }
+.doc-upload-lbl:hover { border-color: var(--blue); color: var(--blue); }
+.doc-files { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
+.doc-file { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); background: var(--surface2); border-radius: var(--radius-sm); padding: 4px 8px; }
+.doc-file span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-rm { cursor: pointer; color: var(--text3); font-size: 12px; }
+.doc-rm:hover { color: var(--red); }
+
+/* ── AI PANEL ── */
+.ai-panel { border-top: 1px solid var(--border); background: var(--surface2); flex-shrink: 0; }
+.ai-head { padding: 8px 14px 6px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); }
+.ai-pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.ai-lbl { font-size: 11px; font-weight: 500; color: var(--text2); }
+.ai-msgs { max-height: 130px; overflow-y: auto; padding: 8px 14px; display: flex; flex-direction: column; gap: 5px; }
+.ai-msg { font-size: 11px; line-height: 1.6; padding: 7px 10px; border-radius: var(--radius-sm); }
+.ai-msg.bot { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.ai-msg.usr { background: var(--blue-bg); color: var(--blue); align-self: flex-end; max-width: 85%; }
+.ai-msg.load { color: var(--text3); font-style: italic; }
+.chips { padding: 0 10px 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 10px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; color: var(--text2); background: transparent; font-family: inherit; }
+.chip:hover { background: var(--surface); color: var(--text); }
+.ai-row { padding: 6px 10px; display: flex; gap: 7px; }
+.ai-inp { flex: 1; font-size: 11px; padding: 6px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); outline: none; font-family: inherit; }
+.ai-inp:focus { border-color: var(--blue); }
+.ai-send { font-size: 11px; padding: 6px 13px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--text); cursor: pointer; font-family: inherit; }
+.ai-send:hover { background: var(--surface); }
+
+/* ── BUTTONS ── */
+.btn { font-size: 11px; padding: 6px 13px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-family: inherit; transition: all .15s; }
+.btn:hover { background: var(--surface2); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-blue { border-color: var(--blue); color: var(--blue); }
+.btn-blue:hover { background: var(--blue-bg); }
+.btn-green { border-color: var(--green); color: var(--green); }
+.btn-green:hover { background: var(--green-bg); }
+
+/* ── GENERATOR MODULE ── */
+.gen-layout { flex: 1; display: flex; overflow: hidden; }
+.gen-left { width: 200px; min-width: 200px; border-right: 1px solid var(--border); background: var(--surface); overflow-y: auto; }
+.gen-left-head { padding: 14px 14px 10px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 500; color: var(--text2); }
+.doc-group-lbl { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; padding: 8px 12px 3px; }
+.doc-li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; cursor: pointer; font-size: 12px; color: var(--text2); border-left: 2px solid transparent; transition: all .15s; }
+.doc-li:hover { background: var(--surface2); }
+.doc-li.active { background: var(--blue-bg); border-left-color: var(--blue); color: var(--blue); font-weight: 500; }
+.doc-req-dot { width: 6px; height: 6px; border-radius: 50%; margin-left: auto; flex-shrink: 0; }
+.gen-center { width: 240px; min-width: 240px; border-right: 1px solid var(--border); overflow-y: auto; padding: 14px; background: var(--bg); }
+.field { margin-bottom: 12px; }
+.field-lbl { font-size: 10px; font-weight: 500; color: var(--text2); margin-bottom: 4px; display: flex; align-items: center; gap: 3px; }
+.req-star { color: var(--red); }
+.field-inp { width: 100%; font-size: 12px; padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); outline: none; font-family: inherit; resize: none; }
+.field-inp:focus { border-color: var(--blue); }
+.field-hint { font-size: 10px; color: var(--text3); margin-top: 3px; line-height: 1.4; }
+.sep { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+.gen-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.gen-right-head { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.gen-right-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.gen-right-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.gen-actions { display: flex; gap: 7px; }
+.preview { flex: 1; overflow-y: auto; padding: 16px; background: var(--bg); }
+.preview-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 10px; color: var(--text3); }
+.preview-empty-icon { font-size: 36px; opacity: .2; }
+.preview-empty-txt { font-size: 12px; text-align: center; max-width: 200px; line-height: 1.6; }
+.doc-preview { font-size: 12px; color: var(--text); line-height: 1.7; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.doc-preview h1 { font-size: 17px; font-weight: 600; color: var(--blue); margin-bottom: 6px; padding-bottom: 8px; border-bottom: 2px solid var(--blue-light); }
+.doc-preview h2 { font-size: 13px; font-weight: 600; color: var(--text); margin: 14px 0 6px; }
+.doc-preview h3 { font-size: 12px; font-weight: 500; color: var(--text2); margin: 10px 0 4px; }
+.doc-preview p { margin-bottom: 8px; color: var(--text2); }
+.doc-preview ul { padding-left: 16px; margin-bottom: 8px; }
+.doc-preview ul li { margin-bottom: 3px; color: var(--text2); }
+.doc-preview table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 11px; }
+.doc-preview th { background: var(--blue-bg); font-weight: 500; padding: 5px 8px; border: 1px solid var(--border); text-align: left; color: var(--blue); }
+.doc-preview td { padding: 4px 8px; border: 1px solid var(--border); color: var(--text2); }
+.doc-meta-bar { background: var(--surface2); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 10px; border: 1px solid var(--border); }
+.doc-meta-item { display: flex; flex-direction: column; gap: 2px; }
+.doc-meta-lbl { color: var(--text3); text-transform: uppercase; letter-spacing: .05em; font-size: 9px; }
+.doc-meta-val { color: var(--text2); font-weight: 500; }
+.watermark { font-size: 10px; color: var(--text3); text-align: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); font-style: italic; }
+.gen-progress { height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; margin: 4px 0; }
+.gen-progress-fill { height: 100%; background: var(--blue); border-radius: 1px; width: 0; transition: width .3s; }
+
+/* ── KNOWLEDGE BASE ── */
+.kb-layout { flex: 1; display: flex; overflow: hidden; }
+.kb-sidebar { width: 200px; min-width: 200px; border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }
+.kb-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.kb-stat { background: var(--surface2); border-radius: var(--radius-sm); padding: 7px 9px; }
+.kb-stat-n { font-size: 18px; font-weight: 600; color: var(--text); }
+.kb-stat-l { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.kb-list-pane { width: 260px; min-width: 260px; border-right: 1px solid var(--border); overflow-y: auto; background: var(--bg); }
+.kb-list-head { padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 10px; color: var(--text3); display: flex; justify-content: space-between; background: var(--surface); position: sticky; top: 0; z-index: 1; }
+.art-card { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; background: var(--surface); transition: background .12s; }
+.art-card:hover { background: var(--surface2); }
+.art-card.sel { background: var(--blue-bg); }
+.art-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 4px; line-height: 1.4; }
+.art-card.sel .art-title { color: var(--blue); }
+.art-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.kb-tag { font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 500; }
+.k-pm { background: var(--purple-bg); color: var(--purple); }
+.k-tech { background: var(--blue-bg); color: var(--blue); }
+.k-risk { background: var(--red-bg); color: var(--red); }
+.k-best { background: var(--green-bg); color: var(--green); }
+.k-lesson { background: var(--amber-bg); color: var(--amber); }
+.k-tool { background: var(--surface2); color: var(--text2); }
+.art-date { font-size: 10px; color: var(--text3); }
+.art-stars { font-size: 10px; color: var(--amber); }
+.art-views { font-size: 10px; color: var(--text3); }
+.kb-detail { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.kb-detail-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--surface); }
+.kb-detail-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 7px; line-height: 1.4; }
+.kb-detail-content { flex: 1; overflow-y: auto; padding: 16px; background: var(--bg); }
+.dc-section { margin-bottom: 18px; }
+.dc-h2 { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+.dc-p { font-size: 12px; color: var(--text2); line-height: 1.65; margin-bottom: 8px; }
+.dc-ul { padding-left: 16px; margin-bottom: 8px; }
+.dc-ul li { font-size: 12px; color: var(--text2); margin-bottom: 4px; line-height: 1.5; }
+.dc-warn { background: var(--amber-bg); border-left: 3px solid #EF9F27; padding: 9px 12px; margin-bottom: 8px; font-size: 11px; color: var(--amber); line-height: 1.55; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.dc-tip { background: var(--green-bg); border-left: 3px solid #1D9E75; padding: 9px 12px; margin-bottom: 8px; font-size: 11px; color: var(--green); line-height: 1.55; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.dc-code { background: #1C1B18; border-radius: var(--radius-sm); padding: 10px 12px; font-size: 11px; color: #E8E6DE; font-family: 'DM Mono', monospace; margin-bottom: 8px; line-height: 1.6; white-space: pre-wrap; }
+.related-list { display: flex; flex-direction: column; gap: 4px; }
+.related-link { font-size: 11px; color: var(--blue); cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 2px 0; }
+.related-link:hover { text-decoration: underline; }
+.kb-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 10px; color: var(--text3); }
+.kb-empty-icon { font-size: 36px; opacity: .2; }
+.kb-empty-txt { font-size: 12px; text-align: center; max-width: 200px; line-height: 1.6; }
+
+/* ── ADD FORM ── */
+.add-form { padding: 16px; display: flex; flex-direction: column; gap: 11px; flex: 1; overflow-y: auto; background: var(--bg); }
+.form-row-2 { display: flex; gap: 9px; }
+.form-sel { width: 100%; font-size: 12px; padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); outline: none; font-family: inherit; }
+.form-ta { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+/* ── SEARCH BAR ── */
+.search-bar { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; gap: 7px; align-items: center; background: var(--surface); flex-shrink: 0; }
+.search-wrap { flex: 1; display: flex; align-items: center; gap: 7px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 9px; }
+.search-wrap:focus-within { border-color: var(--blue); }
+.search-inp { flex: 1; border: none; background: transparent; font-size: 12px; color: var(--text); outline: none; padding: 6px 0; font-family: inherit; }
+.search-inp::placeholder { color: var(--text3); }
+
+/* ── HEADER ── */
+.app-header { display: flex; align-items: center; padding: 0 18px; height: 46px; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; gap: 14px; }
+.app-header-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.app-header-proj { font-size: 11px; color: var(--text3); }
+.header-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border2); }
+</style>
+</head>
+<body>
+
+<!-- VERTICAL NAV -->
+<nav class="nav">
+  <div class="nav-logo"><span>PM</span></div>
+  <button class="nav-btn active" onclick="showModule('tracker')" id="nav-tracker" aria-label="PMO Tracker">
+    <i class="ti ti-layout-kanban"></i>
+    <span class="nav-tip">PMO Tracker</span>
+  </button>
+  <button class="nav-btn" onclick="showModule('generator')" id="nav-generator" aria-label="Generator dokumentów">
+    <i class="ti ti-wand"></i>
+    <span class="nav-tip">Generator dokumentów AI</span>
+  </button>
+  <button class="nav-btn" onclick="showModule('knowledge')" id="nav-knowledge" aria-label="Baza wiedzy">
+    <i class="ti ti-books"></i>
+    <span class="nav-tip">Baza wiedzy</span>
+  </button>
+  <div class="nav-sep"></div>
+  <div class="nav-bottom">
+    <button class="nav-btn" onclick="alert('SNOK PMO Assistant v2.0\nModu\u0142y: Tracker, Generator AI, Baza wiedzy\n\u00a9 SNOK Sp. z o.o.')" aria-label="O aplikacji">
+      <i class="ti ti-info-circle"></i>
+      <span class="nav-tip">O aplikacji</span>
+    </button>
+  </div>
+</nav>
+
+<div class="app">
+
+
+
+<!-- ═══════════════════════════════════════
+     MODULE 1: PMO TRACKER
+═══════════════════════════════════════ -->
+<div class="module active" id="mod-tracker">
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="sb-head">
+      <div class="sb-proj-lbl">Aktywny projekt</div>
+      <div class="sb-proj-name" id="t-proj-name">Automatyzacja AP</div>
+    </div>
+    <div class="sb-stats">
+      <div class="sb-stat"><div class="sb-stat-n" id="t-done-n">0</div><div class="sb-stat-l">Kroków done</div></div>
+      <div class="sb-stat"><div class="sb-stat-n" id="t-total-n">0</div><div class="sb-stat-l">Łącznie kroków</div></div>
+    </div>
+    <div class="sb-phases" id="t-phases"></div>
+    <div class="sb-foot">
+      <div class="prog-row"><span>Postęp projektu</span><span id="t-pct">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="t-prog-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <!-- main -->
+  <div class="main">
+    <div class="main-head">
+      <div>
+        <div class="mh-title" id="t-phase-title">Faza 1 — Kwalifikacja</div>
+        <div class="mh-sub" id="t-phase-sub">Oceń wykonalność i wartość projektu</div>
+      </div>
+      <div class="mh-dates">
+        <span class="date-lbl">Start:</span>
+        <input type="date" class="date-inp" id="t-start" onchange="savePhaseDate('start')">
+        <span class="date-lbl">Termin:</span>
+        <input type="date" class="date-inp" id="t-end" onchange="savePhaseDate('end')">
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab active" id="ttab-steps" onclick="switchTrackerTab('steps')"><i class="ti ti-list-check" style="font-size:13px"></i> Kroki</div>
+      <div class="tab" id="ttab-docs" onclick="switchTrackerTab('docs')"><i class="ti ti-files" style="font-size:13px"></i> Dokumenty <span class="tab-badge" id="t-docs-badge" style="display:none">!</span></div>
+    </div>
+    <div class="content" id="t-content"></div>
+    <div class="ai-panel">
+      <div class="ai-head"><div class="ai-pulse"></div><div class="ai-lbl">Asystent AI Claude — doradca etapu</div></div>
+      <div class="ai-msgs" id="t-ai-msgs"></div>
+      <div class="chips" id="t-chips"></div>
+      <div class="ai-row">
+        <input class="ai-inp" id="t-ai-inp" placeholder="Zapytaj o ten etap projektu..." onkeydown="if(event.key==='Enter')trackerAsk()">
+        <button class="ai-send" onclick="trackerAsk()">Wyślij ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODULE 2: GENERATOR
+═══════════════════════════════════════ -->
+<div class="module" id="mod-generator">
+  <div class="gen-layout">
+    <!-- doc type list -->
+    <div class="gen-left">
+      <div class="gen-left-head"><i class="ti ti-wand" style="font-size:13px;margin-right:5px"></i>Typ dokumentu</div>
+      <div class="doc-group-lbl">Inicjacja</div>
+      <div class="doc-li active" onclick="selDoc('charter')" id="gdoc-charter"><i class="ti ti-file-certificate" style="font-size:13px"></i> Project Charter<div class="doc-req-dot" style="background:var(--red)"></div></div>
+      <div class="doc-li" onclick="selDoc('kickoff')" id="gdoc-kickoff"><i class="ti ti-users" style="font-size:13px"></i> Protokół kick-off<div class="doc-req-dot" style="background:var(--amber)"></div></div>
+      <div class="doc-group-lbl">Analiza</div>
+      <div class="doc-li" onclick="selDoc('pdd')" id="gdoc-pdd"><i class="ti ti-sitemap" style="font-size:13px"></i> PDD<div class="doc-req-dot" style="background:var(--red)"></div></div>
+      <div class="doc-li" onclick="selDoc('sdd')" id="gdoc-sdd"><i class="ti ti-topology-star-3" style="font-size:13px"></i> SDD<div class="doc-req-dot" style="background:var(--red)"></div></div>
+      <div class="doc-group-lbl">Testy</div>
+      <div class="doc-li" onclick="selDoc('testplan')" id="gdoc-testplan"><i class="ti ti-checklist" style="font-size:13px"></i> UAT Test Plan<div class="doc-req-dot" style="background:var(--red)"></div></div>
+      <div class="doc-li" onclick="selDoc('runbook')" id="gdoc-runbook"><i class="ti ti-book" style="font-size:13px"></i> Runbook<div class="doc-req-dot" style="background:var(--red)"></div></div>
+      <div class="doc-group-lbl">PM</div>
+      <div class="doc-li" onclick="selDoc('status')" id="gdoc-status"><i class="ti ti-report-analytics" style="font-size:13px"></i> Status Report<div class="doc-req-dot" style="background:var(--amber)"></div></div>
+      <div class="doc-li" onclick="selDoc('closure')" id="gdoc-closure"><i class="ti ti-flag-check" style="font-size:13px"></i> Closure Report<div class="doc-req-dot" style="background:var(--red)"></div></div>
+      <div class="doc-li" onclick="selDoc('lessons')" id="gdoc-lessons"><i class="ti ti-school" style="font-size:13px"></i> Lessons Learned<div class="doc-req-dot" style="background:var(--amber)"></div></div>
+    </div>
+    <!-- form -->
+    <div class="gen-center">
+      <div style="font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Kontekst projektu</div>
+      <div class="field"><div class="field-lbl">Nazwa projektu <span class="req-star">*</span></div><input class="field-inp" id="g-name" placeholder="np. Automatyzacja Accounts Payable" type="text"></div>
+      <div class="field"><div class="field-lbl">Klient / dział <span class="req-star">*</span></div><input class="field-inp" id="g-client" placeholder="np. ABC Sp. z o.o. / Finanse" type="text"></div>
+      <div class="field"><div class="field-lbl">Opis procesu <span class="req-star">*</span></div><textarea class="field-inp" id="g-process" rows="3" placeholder="Co jest automatyzowane? System, wolumen, co robi robot?"></textarea></div>
+      <div class="field"><div class="field-lbl">Zespół projektowy</div><textarea class="field-inp" id="g-team" rows="2" placeholder="PM: Jan K.&#10;Lead Dev: Anna N."></textarea></div>
+      <hr class="sep">
+      <div style="font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Dane ilościowe</div>
+      <div class="field"><div class="field-lbl">Wolumen transakcji</div><input class="field-inp" id="g-volume" placeholder="np. 500 faktur/miesiąc" type="text"></div>
+      <div class="field"><div class="field-lbl">Oszczędność czasu</div><input class="field-inp" id="g-time" placeholder="np. 15 min → 2 min na transakcję" type="text"></div>
+      <div class="field"><div class="field-lbl">Budżet / FTE savings</div><input class="field-inp" id="g-budget" placeholder="np. 2.5 FTE, 80k PLN/rok" type="text"></div>
+      <hr class="sep">
+      <div style="font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Harmonogram</div>
+      <div class="field"><div class="field-lbl">Data startu</div><input class="field-inp" id="g-start" type="date"></div>
+      <div class="field"><div class="field-lbl">Planowane go-live</div><input class="field-inp" id="g-golive" type="date"></div>
+      <div class="field"><div class="field-lbl">Dodatkowy kontekst</div><textarea class="field-inp" id="g-extra" rows="2" placeholder="Ryzyka, technologie, compliance..."></textarea><div class="field-hint">Im więcej kontekstu — tym lepszy dokument</div></div>
+    </div>
+    <!-- preview -->
+    <div class="gen-right">
+      <div class="gen-right-head">
+        <div>
+          <div class="gen-right-title" id="g-title">Project Charter</div>
+          <div class="gen-right-sub" id="g-sub">Formalny dokument inicjacji projektu UiPath</div>
+        </div>
+        <div class="gen-actions">
+          <div class="gen-progress" style="width:80px"><div class="gen-progress-fill" id="g-prog"></div></div>
+          <button class="btn" id="g-copy-btn" onclick="copyGen()" disabled><i class="ti ti-copy" style="font-size:12px"></i> Kopiuj</button>
+          <button class="btn btn-blue" id="g-gen-btn" onclick="generateDoc()"><i class="ti ti-wand" style="font-size:12px"></i> Generuj AI ↗</button>
+        </div>
+      </div>
+      <div class="preview" id="g-preview">
+        <div class="preview-empty">
+          <div class="preview-empty-icon"><i class="ti ti-file-text"></i></div>
+          <div class="preview-empty-txt">Wypełnij formularz i kliknij „Generuj AI" aby wygenerować dokument</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODULE 3: KNOWLEDGE BASE
+═══════════════════════════════════════ -->
+<div class="module" id="mod-knowledge">
+  <div class="kb-layout">
+    <!-- kb sidebar -->
+    <div class="kb-sidebar">
+      <div class="sb-head">
+        <div class="sb-proj-lbl">Baza wiedzy</div>
+        <div class="sb-proj-name">UiPath PMO SNOK</div>
+      </div>
+      <div class="kb-stats">
+        <div class="kb-stat"><div class="kb-stat-n" id="kb-total">18</div><div class="kb-stat-l">Artykułów</div></div>
+        <div class="kb-stat"><div class="kb-stat-n">6</div><div class="kb-stat-l">Kategorii</div></div>
+      </div>
+      <div class="sb-phases" id="kb-cats"></div>
+    </div>
+    <!-- list + detail -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div class="search-bar">
+        <div class="search-wrap">
+          <i class="ti ti-search" style="font-size:13px;color:var(--text3)"></i>
+          <input class="search-inp" id="kb-search" placeholder="Szukaj w bazie wiedzy..." oninput="kbSearch(this.value)">
+        </div>
+        <button class="btn" onclick="kbToggleAI()"><i class="ti ti-message-circle" style="font-size:12px"></i> Zapytaj AI</button>
+        <button class="btn btn-blue" onclick="kbShowAdd()"><i class="ti ti-plus" style="font-size:12px"></i> Dodaj artykuł</button>
+      </div>
+      <div style="flex:1;display:flex;overflow:hidden;">
+        <div class="kb-list-pane" id="kb-list"></div>
+        <div class="kb-detail" id="kb-detail">
+          <div class="kb-empty" style="flex:1;display:flex">
+            <div class="kb-empty-icon"><i class="ti ti-book-2"></i></div>
+            <div class="kb-empty-txt">Wybierz artykuł z listy lub użyj wyszukiwarki</div>
+          </div>
+        </div>
+      </div>
+      <div class="ai-panel" id="kb-ai-panel" style="display:none">
+        <div class="ai-head"><div class="ai-pulse"></div><div class="ai-lbl">Asystent wiedzy AI</div></div>
+        <div class="ai-msgs" id="kb-ai-msgs"></div>
+        <div class="ai-row">
+          <input class="ai-inp" id="kb-ai-inp" placeholder="np. Jak obsłużyć wyjątek SAP w REFramework?" onkeydown="if(event.key==='Enter')kbAsk()">
+          <button class="ai-send" onclick="kbAsk()">Wyślij ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════
+// SHARED STATE
+// ═══════════════════════════════════════
+const TODAY = new Date().toISOString().split('T')[0];
+const SHARED = { projName: 'Automatyzacja AP', client: '', process: '' };
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showModule(name) {
+  ['tracker','generator','knowledge'].forEach(m => {
+    document.getElementById('mod-'+m).classList.toggle('active', m===name);
+    document.getElementById('nav-'+m).classList.toggle('active', m===name);
+  });
+  if (name==='generator') syncGenFromTracker();
+}
+
+function syncGenFromTracker() {
+  const n = document.getElementById('t-proj-name').textContent;
+  if (n && !document.getElementById('g-name').value) document.getElementById('g-name').value = n;
+}
+
+// ═══════════════════════════════════════
+// TRACKER DATA
+// ═══════════════════════════════════════
+const PHASES = [
+  { id:0, name:'Kwalifikacja', sub:'Oceń wykonalność i wartość projektu', startDate:'', endDate:'',
+    steps:[
+      {name:'Warsztat discovery z klientem', desc:'Zidentyfikuj proces, właściciela i pain points', tag:'mtg', done:false, dueDate:'', expanded:false, cl:[{t:'Zaproszenia wysłane',d:false},{t:'Agenda przygotowana',d:false},{t:'Notatki udokumentowane',d:false},{t:'Lista procesów zebrana',d:false}]},
+      {name:'PDD wstępny — opis procesu AS-IS', desc:'Wolumen, wyjątki, dane wejściowe/wyjściowe', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'Diagram AS-IS narysowany',d:false},{t:'Wolumen miesięczny udokumentowany',d:false},{t:'Lista wyjątków opisana',d:false},{t:'Dane wejściowe/wyjściowe zidentyfikowane',d:false}]},
+      {name:'Ocena ROI i business case', desc:'FTE savings, czas zwrotu, koszty licencji UiPath', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'FTE savings obliczone',d:false},{t:'Koszty licencji skalkulowane',d:false},{t:'Break-even point wyznaczony',d:false}]},
+      {name:'Scoring kwalifikacji RPA Fit', desc:'Stabilność UI, ustrukturyzowanie, wolumen, sezonowość', tag:'tec', done:false, dueDate:'', expanded:false, cl:[{t:'Arkusz scoringowy wypełniony',d:false},{t:'Wynik min 60/100 pkt',d:false},{t:'Ryzyka zidentyfikowane',d:false}]},
+      {name:'Go / No-Go od sponsora', desc:'Prezentacja wyników kwalifikacji, formalna akceptacja', tag:'app', done:false, dueDate:'', expanded:false, cl:[{t:'Prezentacja przygotowana',d:false},{t:'Sponsor potwierdzony',d:false},{t:'Decyzja udokumentowana',d:false}]}
+    ],
+    docs:[
+      {name:'PDD wstępny', desc:'Opis procesu AS-IS, wolumen, wyjątki', req:true, files:[]},
+      {name:'Business Case / ROI calculator', desc:'Kalkulacja zwrotu z inwestycji', req:true, files:[]},
+      {name:'Scoring Card RPA', desc:'Formularz oceny automatyzabilności', req:true, files:[]},
+      {name:'Protokół Go/No-Go', desc:'Podpisany dokument decyzji', req:true, files:[]},
+      {name:'Notatki z discovery', desc:'Wyniki warsztatu discovery', req:false, files:[]}
+    ],
+    chips:['Jak przygotować warsztat discovery?','Co sprawdzić w RPA Fit scoring?','Jak obliczyć ROI?']},
+  { id:1, name:'Inicjacja', sub:'Uruchom projekt formalnie i zaplanuj zasoby', startDate:'', endDate:'',
+    steps:[
+      {name:'Project Charter', desc:'Zakres, cele SMART, interesariusze, KPI, risk register', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'Zakres projektu zdefiniowany',d:false},{t:'Cele SMART opisane',d:false},{t:'Interesariusze zidentyfikowani',d:false},{t:'KPI określone',d:false}]},
+      {name:'Kick-off meeting', desc:'Zespół, plan, reguły komunikacji, narzędzia', tag:'mtg', done:false, dueDate:'', expanded:false, cl:[{t:'Prezentacja kick-off gotowa',d:false},{t:'Wszyscy uczestnicy potwierdzeni',d:false},{t:'Notatki rozesłane',d:false}]},
+      {name:'Przydziel role w zespole', desc:'PM, Lead Dev, BA, SME, UAT Owner, Change Manager', tag:'app', done:false, dueDate:'', expanded:false, cl:[{t:'PM wyznaczony',d:false},{t:'Lead Developer przypisany',d:false},{t:'SME potwierdzony',d:false},{t:'UAT Owner zatwierdzony',d:false}]},
+      {name:'Konfiguracja środowisk', desc:'DEV / TEST / PROD w Orchestrator, dostępy, licencje', tag:'tec', done:false, dueDate:'', expanded:false, cl:[{t:'Tenant DEV skonfigurowany',d:false},{t:'Tenant TEST skonfigurowany',d:false},{t:'Dostępy dla zespołu nadane',d:false},{t:'Licencje Robot przypisane',d:false}]},
+      {name:'Plan projektu (Gantt / Sprint Plan)', desc:'Milestony, sprinty, bufory, daty deliverables', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'Plan zatwierdzony przez sponsora',d:false},{t:'Milestony w kalendarzu',d:false},{t:'Zależności zidentyfikowane',d:false}]}
+    ],
+    docs:[
+      {name:'Project Charter', desc:'Formalny dokument inicjacji — sign-off sponsora', req:true, files:[]},
+      {name:'RACI Matrix', desc:'Macierz odpowiedzialności za działania', req:true, files:[]},
+      {name:'Plan projektu (Gantt)', desc:'Harmonogram z milestones i sprintami', req:true, files:[]},
+      {name:'Risk Register', desc:'Rejestr ryzyk z mitygacją', req:false, files:[]}
+    ],
+    chips:['Co musi być w Project Charter?','Jak skonfigurować Orchestrator DEV/TEST?','Kto powinien być na kick-off?']},
+  { id:2, name:'Analiza i Design', sub:'Zaprojektuj rozwiązanie na poziomie detalu', startDate:'', endDate:'',
+    steps:[
+      {name:'PDD finalny (szczegółowy)', desc:'Mapowanie kroków AS-IS, decyzje, wyjątki, reguły biznesowe', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'Wszystkie ścieżki zmapowane',d:false},{t:'Reguły decyzyjne opisane',d:false},{t:'Wyjątki sklasyfikowane',d:false},{t:'Sign-off klienta na PDD',d:false}]},
+      {name:'SDD — Solution Design Document', desc:'Architektura REFramework, komponenty, workflow structure', tag:'tec', done:false, dueDate:'', expanded:false, cl:[{t:'Framework wybrany i uzasadniony',d:false},{t:'Komponenty zidentyfikowane',d:false},{t:'Architektura zatwierdzona przez Lead Dev',d:false},{t:'Naming convention zdefiniowany',d:false}]},
+      {name:'Mapowanie wyjątków biznesowych', desc:'Katalog wyjątków, decyzje, eskalacje', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'Business Exception catalog gotowy',d:false},{t:'System Exception catalog gotowy',d:false},{t:'Eskalacje zdefiniowane',d:false}]},
+      {name:'Akceptacja SDD przez klienta', desc:'Review z BA i SME, sign-off przed developmentem', tag:'app', done:false, dueDate:'', expanded:false, cl:[{t:'Review z klientem przeprowadzony',d:false},{t:'Uwagi uwzględnione',d:false},{t:'Podpisany SDD w archiwum',d:false}]}
+    ],
+    docs:[
+      {name:'PDD finalny', desc:'Szczegółowy opis TO-BE ze sign-off klienta', req:true, files:[]},
+      {name:'SDD — Solution Design Document', desc:'Architektura techniczna rozwiązania UiPath', req:true, files:[]},
+      {name:'Exception Catalog', desc:'Katalog wyjątków biznesowych i systemowych', req:true, files:[]},
+      {name:'Mockupy / screen captures', desc:'Zrzuty ekranów aplikacji', req:false, files:[]}
+    ],
+    chips:['Jak zbudować SDD dla REFramework?','Jakie wyjątki uwzględnić w Exception Catalog?','Co klient musi zatwierdzić przed devem?']},
+  { id:3, name:'Development', sub:'Buduj i testuj rozwiązanie iteracyjnie', startDate:'', endDate:'',
+    steps:[
+      {name:'Setup repozytorium Git/gCTS', desc:'Branching strategy, naming convention, code review rules', tag:'tec', done:false, dueDate:'', expanded:false, cl:[{t:'Repo założone',d:false},{t:'Branching strategy ustalona',d:false},{t:'Reguły code review zdefiniowane',d:false}]},
+      {name:'Sprinty developerskie', desc:'Iteracyjny development, daily stand-up, backlog grooming', tag:'tec', done:false, dueDate:'', expanded:false, cl:[{t:'Sprint 1 zakończony',d:false},{t:'Sprint 2 zakończony',d:false},{t:'Sprint 3 zakończony',d:false},{t:'Backlog aktualny',d:false}]},
+      {name:'Unit testy komponentów', desc:'Happy path, wyjątki, edge cases dla każdego workflow', tag:'tec', done:false, dueDate:'', expanded:false, cl:[{t:'Happy path przetestowany',d:false},{t:'Business exceptions przetestowane',d:false},{t:'System exceptions przetestowane',d:false}]},
+      {name:'SIT — System Integration Test', desc:'Testy E2E na środowisku TEST z danymi syntetycznymi', tag:'tec', done:false, dueDate:'', expanded:false, cl:[{t:'Dane testowe przygotowane',d:false},{t:'Scenariusze SIT wykonane',d:false},{t:'Defekty naprawione',d:false},{t:'SIT Pass uzyskany',d:false}]},
+      {name:'Sprint Review / Demo dla klienta', desc:'Prezentacja działającego rozwiązania, feedback loop', tag:'mtg', done:false, dueDate:'', expanded:false, cl:[{t:'Demo środowisko gotowe',d:false},{t:'Feedback klienta zebrany',d:false},{t:'Akcje zalogowane',d:false}]}
+    ],
+    docs:[
+      {name:'Test Plan SIT', desc:'Plan testów jednostkowych i SIT', req:true, files:[]},
+      {name:'SIT Test Results', desc:'Wyniki testów z pass/fail i defektami', req:true, files:[]},
+      {name:'Code Review Report', desc:'Raport z przeglądu kodu', req:false, files:[]},
+      {name:'Release Notes', desc:'Opis zmian w każdym sprincie', req:false, files:[]}
+    ],
+    chips:['Jak zorganizować sprint review?','Co testować w SIT?','Jak unikać regresji w UiPath?']},
+  { id:4, name:'UAT i Wdrożenie', sub:'Zatwierdź z użytkownikiem i wdróż na PROD', startDate:'', endDate:'',
+    steps:[
+      {name:'Plan UAT i scenariusze testowe', desc:'RTM, scenariusze pokrywające 100% przypadków', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'RTM gotowy',d:false},{t:'Scenariusze zatwierdzone przez SME',d:false},{t:'Dane UAT przygotowane',d:false}]},
+      {name:'Szkolenie UAT owners', desc:'Dostępy, instrukcja, harmonogram testów', tag:'mtg', done:false, dueDate:'', expanded:false, cl:[{t:'Instrukcja UAT rozesłana',d:false},{t:'Dostępy nadane',d:false},{t:'Szkolenie przeprowadzone',d:false}]},
+      {name:'Wykonanie UAT', desc:'Testy przez użytkowników biznesowych, defect tracking', tag:'tec', done:false, dueDate:'', expanded:false, cl:[{t:'Wszystkie scenariusze wykonane',d:false},{t:'0 defektów krytycznych',d:false},{t:'Pass rate min 95%',d:false}]},
+      {name:'Sign-off UAT', desc:'Formalna akceptacja wyników przez sponsora i UAT owners', tag:'app', done:false, dueDate:'', expanded:false, cl:[{t:'Protokół UAT podpisany',d:false},{t:'Sponsor zatwierdził go-live',d:false}]},
+      {name:'Wdrożenie PROD + hypercare (2 tyg.)', desc:'Go-live, monitoring, SLA dla zgłoszeń, runbook', tag:'tec', done:false, dueDate:'', expanded:false, cl:[{t:'Deployment na PROD wykonany',d:false},{t:'Smoke test zaliczony',d:false},{t:'Monitoring aktywny',d:false},{t:'Hypercare zakończony',d:false}]}
+    ],
+    docs:[
+      {name:'UAT Test Plan', desc:'Plan testów akceptacyjnych z RTM', req:true, files:[]},
+      {name:'UAT Test Results', desc:'Wyniki testów z podpisami użytkowników', req:true, files:[]},
+      {name:'Sign-off UAT', desc:'Protokół akceptacji przez sponsora', req:true, files:[]},
+      {name:'Runbook operacyjny', desc:'Instrukcja obsługi i monitorowania PROD', req:true, files:[]},
+      {name:'Change Record PROD', desc:'Zgłoszenie zmiany wg. change management', req:false, files:[]}
+    ],
+    chips:['Jak przygotować plan UAT?','Co sprawdzić przed go-live?','Jak zorganizować hypercare?']},
+  { id:5, name:'Zamknięcie', sub:'Udokumentuj, rozlicz i wyciągnij wnioski', startDate:'', endDate:'',
+    steps:[
+      {name:'Lessons learned workshop', desc:'Retro z zespołem i klientem: co poszło dobrze/poprawić', tag:'mtg', done:false, dueDate:'', expanded:false, cl:[{t:'Agenda retro przygotowana',d:false},{t:'Kluczowi uczestnicy obecni',d:false},{t:'Wnioski udokumentowane',d:false},{t:'Action items przypisane',d:false}]},
+      {name:'Project Closure Report', desc:'KPI vs plan, ROI, odchylenia, rekomendacje', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'KPI vs baseline porównane',d:false},{t:'ROI potwierdzony',d:false},{t:'Odchylenia opisane',d:false},{t:'Rekomendacje sformułowane',d:false}]},
+      {name:'Przekazanie do AMS / supportu', desc:'Runbook, SLA, kontakty, procedura zgłoszeń', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'Runbook zaktualizowany',d:false},{t:'Zespół AMS przeszkolony',d:false},{t:'SLA uzgodniony z klientem',d:false}]},
+      {name:'Archiwizacja dokumentacji', desc:'Confluence/SharePoint: PDD, SDD, Charter, UAT, raporty', tag:'doc', done:false, dueDate:'', expanded:false, cl:[{t:'Wszystkie dokumenty w repozytorium',d:false},{t:'Dostępy do archiwum nadane',d:false}]},
+      {name:'Formal closure i rozliczenie', desc:'Akceptacja finansowa, zamknięcie projektu w systemie PM', tag:'app', done:false, dueDate:'', expanded:false, cl:[{t:'Faktury rozliczone',d:false},{t:'Projekt zamknięty w systemie PM',d:false},{t:'Zasoby zwolnione',d:false}]}
+    ],
+    docs:[
+      {name:'Project Closure Report', desc:'Finalny raport z wynikami vs plan, KPI, ROI', req:true, files:[]},
+      {name:'Lessons Learned', desc:'Protokół z retrospektywy', req:true, files:[]},
+      {name:'Dokumentacja przekazania', desc:'Runbook + instrukcje dla AMS', req:true, files:[]},
+      {name:'Protokół zamknięcia finansowego', desc:'Rozliczenie budżetu', req:false, files:[]}
+    ],
+    chips:['Co zawrzeć w Closure Report?','Jak przekazać projekt do AMS?','Co sprawdzić w rozliczeniu finansowym?']}
+];
+
+let tPhase=0, tTab='steps', tMsgs=[], tLoading=false;
+const TAG_LBL={doc:'Dokument',mtg:'Spotkanie',tec:'Techniczne',app:'Akceptacja'};
+const TAG_CLS={doc:'t-doc',mtg:'t-mtg',tec:'t-tec',app:'t-app'};
+
+function tTotalSteps(){return PHASES.reduce((a,p)=>a+p.steps.length,0);}
+function tDoneSteps(){return PHASES.reduce((a,p)=>a+p.steps.filter(s=>s.done).length,0);}
+function isOverdue(d){return d && d<TODAY;}
+
+function renderTrackerSidebar(){
+  document.getElementById('t-phases').innerHTML = PHASES.map((p,i)=>{
+    const all=p.steps.every(s=>s.done);
+    const late=p.steps.some(s=>!s.done&&isOverdue(s.dueDate));
+    const dc=all?'var(--green)':late?'var(--red)':i===tPhase?'var(--blue)':'var(--border2)';
+    const done=p.steps.filter(s=>s.done).length;
+    return `<div class="ph-item ${i===tPhase?'active':''}" onclick="selPhase(${i})">
+      <div class="ph-dot" style="background:${dc}"></div>
+      <div class="ph-info"><div class="ph-name">${p.name}</div><div class="ph-sub">${done}/${p.steps.length} kroków</div></div>
+    </div>`;
+  }).join('');
+  const d=tDoneSteps(), t=tTotalSteps(), pct=t?Math.round(d/t*100):0;
+  document.getElementById('t-done-n').textContent=d;
+  document.getElementById('t-total-n').textContent=t;
+  document.getElementById('t-pct').textContent=pct+'%';
+  document.getElementById('t-prog-fill').style.width=pct+'%';
+}
+
+function renderTrackerHead(){
+  const p=PHASES[tPhase];
+  document.getElementById('t-phase-title').textContent=`Faza ${tPhase+1} — ${p.name}`;
+  document.getElementById('t-phase-sub').textContent=p.sub;
+  document.getElementById('t-start').value=p.startDate||'';
+  document.getElementById('t-end').value=p.endDate||'';
+}
+
+function savePhaseDate(t){PHASES[tPhase][t==='start'?'startDate':'endDate']=document.getElementById('t-'+t).value;renderTrackerSidebar();}
+
+function renderTrackerSteps(){
+  const p=PHASES[tPhase];
+  const late=p.steps.filter(s=>!s.done&&isOverdue(s.dueDate));
+  let html='';
+  if(late.length) html+=`<div class="alert-banner"><i class="ti ti-alert-triangle" style="font-size:13px"></i> ${late.length} krok${late.length>1?'i':''} po terminie — wymagana akcja</div>`;
+  html+=`<div class="section-lbl">Kroki fazy (${p.steps.filter(s=>s.done).length}/${p.steps.length} ukończonych)</div>`;
+  p.steps.forEach((s,i)=>{
+    const over=!s.done&&isOverdue(s.dueDate);
+    const dc=s.done?'done':over?'overdue':'';
+    const dateCls=s.done?'done':over?'overdue':'';
+    const clD=s.cl.filter(c=>c.d).length;
+    html+=`<div class="step-card ${dc}">
+      <div class="step-row">
+        <div class="chk ${s.done?'checked':''}" onclick="toggleStep(${i})" role="checkbox" aria-checked="${s.done}">
+          ${s.done?'<i class="ti ti-check" style="font-size:11px"></i>':''}
+        </div>
+        <div class="step-body">
+          <div class="step-name">${s.name}</div>
+          <div class="step-desc">${s.desc}</div>
+          <div class="step-meta">
+            <span class="stag ${TAG_CLS[s.tag]}">${TAG_LBL[s.tag]}</span>
+            <div class="due-pill ${dateCls}">
+              <i class="ti ti-calendar" style="font-size:10px"></i>
+              <input type="date" class="due-inp" value="${s.dueDate||''}" onchange="setDue(${i},this.value)" title="Termin wykonania">
+            </div>
+            <span class="cl-toggle" onclick="toggleCL(${i})">
+              <i class="ti ti-checkbox" style="font-size:10px"></i>${clD}/${s.cl.length}
+              <i class="ti ti-chevron-${s.expanded?'up':'down'}" style="font-size:10px"></i>
+            </span>
+          </div>
+          ${s.expanded?`<div class="cl-area">${s.cl.map((c,ci)=>`
+            <div class="cl-row ${c.d?'cl-done':''}">
+              <input type="checkbox" id="cl_${i}_${ci}" ${c.d?'checked':''} onchange="toggleCLItem(${i},${ci})">
+              <label for="cl_${i}_${ci}">${c.t}</label>
+            </div>`).join('')}</div>`:''}
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('t-content').innerHTML=html;
+  updateDocsBadge();
+}
+
+function renderTrackerDocs(){
+  const p=PHASES[tPhase];
+  let html=`<div class="section-lbl">Dokumenty wymagane w tej fazie</div>`;
+  p.docs.forEach((d,di)=>{
+    const sc=d.files.length?'ds-done':d.req?'ds-req':'ds-opt';
+    const st=d.files.length?'Załączono':d.req?'Wymagany':'Opcjonalny';
+    html+=`<div class="doc-card">
+      <div class="doc-card-head">
+        <i class="ti ti-file-description doc-icon"></i>
+        <div class="doc-card-name">${d.name}</div>
+        <span class="doc-status ${sc}">${st}</span>
+      </div>
+      <div class="doc-desc">${d.desc}</div>
+      <label class="doc-upload-lbl">
+        <i class="ti ti-upload" style="font-size:11px"></i> Załącz plik
+        <input type="file" style="display:none" multiple onchange="attachFile(${di},this)">
+      </label>
+      ${d.files.length?`<div class="doc-files">${d.files.map((f,fi)=>`
+        <div class="doc-file">
+          <i class="ti ti-file" style="font-size:11px"></i>
+          <span>${f.name}</span>
+          <span style="font-size:10px;color:var(--text3)">${f.size}</span>
+          <span class="doc-rm" onclick="rmFile(${di},${fi})"><i class="ti ti-x" style="font-size:11px"></i></span>
+        </div>`).join('')}</div>`:''}
+    </div>`;
+  });
+  document.getElementById('t-content').innerHTML=html;
+  updateDocsBadge();
+}
+
+function attachFile(di,inp){
+  Array.from(inp.files).forEach(f=>{
+    const kb=Math.round(f.size/1024);
+    PHASES[tPhase].docs[di].files.push({name:f.name,size:kb>1024?`${(kb/1024).toFixed(1)} MB`:`${kb} KB`});
+  });
+  inp.value='';
+  renderTrackerDocs();
+}
+function rmFile(di,fi){PHASES[tPhase].docs[di].files.splice(fi,1);renderTrackerDocs();}
+
+function updateDocsBadge(){
+  const miss=PHASES[tPhase].docs.filter(d=>d.req&&!d.files.length).length;
+  const b=document.getElementById('t-docs-badge');
+  b.textContent=miss; b.style.display=miss?'inline':'none';
+}
+
+function toggleStep(i){
+  const s=PHASES[tPhase].steps[i];
+  s.done=!s.done;
+  if(s.done&&!s.dueDate)s.dueDate=TODAY;
+  renderTracker();
+}
+function setDue(i,v){PHASES[tPhase].steps[i].dueDate=v;renderTrackerSidebar();}
+function toggleCL(i){PHASES[tPhase].steps[i].expanded=!PHASES[tPhase].steps[i].expanded;renderTrackerSteps();}
+function toggleCLItem(si,ci){PHASES[tPhase].steps[si].cl[ci].d=!PHASES[tPhase].steps[si].cl[ci].d;renderTrackerSteps();}
+
+function switchTrackerTab(tab){
+  tTab=tab;
+  document.getElementById('ttab-steps').classList.toggle('active',tab==='steps');
+  document.getElementById('ttab-docs').classList.toggle('active',tab==='docs');
+  tab==='steps'?renderTrackerSteps():renderTrackerDocs();
+}
+
+function renderTracker(){renderTrackerSidebar();renderTrackerHead();tTab==='steps'?renderTrackerSteps():renderTrackerDocs();}
+
+function selPhase(i){
+  tPhase=i; tTab='steps'; tMsgs=[];
+  document.getElementById('ttab-steps').classList.add('active');
+  document.getElementById('ttab-docs').classList.remove('active');
+  renderTracker();
+  renderTrackerAI();
+  showTrackerWelcome();
+}
+
+function showTrackerWelcome(){
+  const p=PHASES[tPhase];
+  const done=p.steps.filter(s=>s.done).length;
+  const late=p.steps.filter(s=>!s.done&&isOverdue(s.dueDate)).length;
+  const miss=p.docs.filter(d=>d.req&&!d.files.length).length;
+  let txt=`Faza <strong>${p.name}</strong>: ${done}/${p.steps.length} kroków ukończonych.`;
+  if(late)txt+=` <span style="color:var(--red)"> ${late} krok${late>1?'i':''} po terminie!</span>`;
+  if(miss)txt+=` Brakuje ${miss} wymaganych dokumentów.`;
+  else if(done===p.steps.length)txt+=` Wszystkie kroki ukończone — możesz przejść do następnej fazy.`;
+  tMsgs=[{r:'bot',t:txt}];
+  renderTrackerAI();
+}
+
+function renderTrackerAI(){
+  const el=document.getElementById('t-ai-msgs');
+  el.innerHTML=tMsgs.map(m=>`<div class="ai-msg ${m.r} ${m.load?'load':''}">${m.t}</div>`).join('');
+  el.scrollTop=9999;
+  const p=PHASES[tPhase];
+  document.getElementById('t-chips').innerHTML=p.chips.map(q=>`<button class="chip" onclick="tAskChip('${q.replace(/'/g,"\\'")}') ">${q}</button>`).join('');
+}
+
+function tAskChip(q){document.getElementById('t-ai-inp').value=q;trackerAsk();}
+
+async function trackerAsk(){
+  if(tLoading)return;
+  const inp=document.getElementById('t-ai-inp');
+  const q=inp.value.trim();if(!q)return;
+  inp.value='';tLoading=true;
+  tMsgs.push({r:'usr',t:q});
+  tMsgs.push({r:'bot',t:'Analizuję...',load:true});
+  renderTrackerAI();
+  const p=PHASES[tPhase];
+  const doneN=p.steps.filter(s=>s.done).map(s=>s.name).join(', ')||'żaden';
+  const pendN=p.steps.filter(s=>!s.done).map(s=>s.name).join(', ');
+  const lateN=p.steps.filter(s=>!s.done&&isOverdue(s.dueDate)).map(s=>s.name).join(', ')||'brak';
+  const missD=p.docs.filter(d=>d.req&&!d.files.length).map(d=>d.name).join(', ')||'wszystkie dostarczone';
+  try{
+    const stripHtml=s=>s.replace(/<[^>]*>/g,'');
+    const history=tMsgs.filter(m=>!m.load&&m.r==='usr').map(m=>({role:'user',content:stripHtml(m.t)}));
+    const r=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        system:`Jesteś PM ekspertem UiPath w SNOK Sp. z o.o. Faza: ${p.name} (${tPhase+1}/6). Ukonczone: ${doneN}. Pozostale: ${pendN}. Po terminie: ${lateN}. Brakujace dokumenty: ${missD}. Odpowiadaj po polsku, konkretnie, max 4 zdania lub lista. Na koncu zaproponuj jedno pytanie kontrolne dla PM.`,
+        messages:history.length?history:[{role:'user',content:q}]})});
+    const d=await r.json();
+    tMsgs=tMsgs.filter(m=>!m.load);
+    if(d.content?.[0]?.text){
+      tMsgs.push({r:'bot',t:d.content[0].text});
+    } else {
+      const errMsg=d.error?.message||JSON.stringify(d);
+      tMsgs.push({r:'bot',t:'Błąd API: '+errMsg});
+    }
+  }catch(e){tMsgs=tMsgs.filter(m=>!m.load);tMsgs.push({r:'bot',t:'Błąd połączenia: '+e.message});}
+  tLoading=false;renderTrackerAI();
+}
+
+// ═══════════════════════════════════════
+// GENERATOR
+// ═══════════════════════════════════════
+const GDOCS={
+  charter:{title:'Project Charter',sub:'Formalny dokument inicjacji projektu UiPath'},
+  kickoff:{title:'Protokół kick-off',sub:'Notatki i ustalenia ze spotkania inauguracyjnego'},
+  pdd:{title:'PDD — Process Design Document',sub:'Szczegółowy opis procesu AS-IS i TO-BE'},
+  sdd:{title:'SDD — Solution Design Document',sub:'Architektura techniczna rozwiązania UiPath (REFramework)'},
+  testplan:{title:'UAT Test Plan',sub:'Plan testów akceptacyjnych z scenariuszami i RTM'},
+  runbook:{title:'Runbook operacyjny',sub:'Instrukcja obsługi i monitorowania robota na PROD'},
+  status:{title:'Status Report tygodniowy',sub:'Raport postępu dla sponsora i interesariuszy'},
+  closure:{title:'Project Closure Report',sub:'Finalny raport projektu: KPI vs plan, ROI, wnioski'},
+  lessons:{title:'Lessons Learned',sub:'Wnioski i rekomendacje po zakończeniu projektu'}
+};
+const GPROMPTS={
+  charter:`Wygeneruj profesjonalny Project Charter dla projektu UiPath. Zawrzyj: 1) Informacje ogólne 2) Cel i uzasadnienie 3) Zakres (w zakresie/poza zakresem) 4) Cele SMART 5) Tabela interesariuszy i ról 6) KPI i kryteria sukcesu 7) Harmonogram (milestony) 8) Budżet i zasoby 9) Top 3 ryzyka 10) Tabela akceptacji. Markdown z nagłówkami i tabelami. Pola bez danych = [TBD].`,
+  kickoff:`Wygeneruj protokół z kick-off meeting projektu UiPath. Zawrzyj: 1) Nagłówek (projekt, data, prowadzący) 2) Lista uczestników (tabela) 3) Omówione punkty (zakres, harmonogram, środowiska, komunikacja, eskalacje) 4) Podjęte decyzje 5) Action items (tabela: zadanie, właściciel, termin) 6) Następne kroki.`,
+  pdd:`Wygeneruj Process Design Document (PDD) dla projektu UiPath. Zawrzyj: 1) Cel dokumentu 2) Opis procesu AS-IS (narrative + kroki numerowane) 3) Wolumen i częstotliwość 4) Systemy i aplikacje 5) Tabela kroków (krok|opis|czas|system|decyzja T/N) 6) Wyjątki biznesowe (tabela) 7) Wyjątki systemowe (tabela) 8) Ocena RPA Fit score 9) Opis TO-BE 10) Wymagania.`,
+  sdd:`Wygeneruj Solution Design Document (SDD) dla projektu UiPath. Zawrzyj: 1) Architektura (REFramework — uzasadnienie) 2) Struktura projektu (workflow names) 3) Konfiguracja Orchestratora (Assets, Queues, Triggers) 4) Obsługa wyjątków (tabele BRE/SE + retry logic) 5) Logowanie i monitoring 6) Bezpieczeństwo 7) Wymagania środowisk DEV/TEST/PROD.`,
+  testplan:`Wygeneruj UAT Test Plan. Zawrzyj: 1) Cel i zakres 2) Kryteria wejścia/wyjścia z UAT 3) Środowisko testowe 4) Zespół UAT (tabela) 5) Harmonogram UAT 6) Minimum 8 scenariuszy testowych (tabela: ID|tytuł|dane wejściowe|oczekiwany wynik|priorytet|status) 7) RTM uproszczone 8) Zarządzanie defektami 9) Kryteria zaliczenia 10) Sign-off.`,
+  runbook:`Wygeneruj Runbook operacyjny dla robota UiPath. Zawrzyj: 1) Opis rozwiązania i harmonogram uruchomień 2) Konfiguracja Orchestratora 3) Procedura uruchomienia ręcznego 4) Monitorowanie (co sprawdzać, alerty) 5) Tabela błędów (błąd|diagnoza|naprawa|eskalacja) 6) Procedura eskalacji z kontaktami 7) FAQ 8) Kontakty serwisowe (tabela: rola|osoba|kontakt|dostępność) 9) SLA.`,
+  status:`Wygeneruj Status Report tygodniowy projektu UiPath. Zawrzyj: 1) Executive summary (3 zdania) 2) Status RAG tabela (harmonogram/budżet/zakres/ryzyka + uzasadnienie) 3) Osiągnięcia w tym tygodniu 4) Plan na następny tydzień 5) Milestony (tabela: milestone|plan|prognoza|status) 6) Aktywne ryzyka (tabela) 7) Eskalacje do sponsora 8) Budżet skrót.`,
+  closure:`Wygeneruj Project Closure Report. Zawrzyj: 1) Podsumowanie wykonawcze 2) Plan vs realizacja (tabela: zakres/czas/budżet) 3) KPI i wyniki (tabela: KPI|cel|wynik|odchylenie) 4) ROI zrealizowany 5) Milestony (plan vs actual) 6) Odchylenia i przyczyny 7) Problemy i rozwiązania 8) Jakość deliverables 9) Rekomendacje 10) Przekazanie do AMS 11) Tabela podpisów.`,
+  lessons:`Wygeneruj Lessons Learned po projekcie UiPath. Zawrzyj: 1) Metodologia zbierania wniosków 2) Co poszło dobrze (tabela: obszar|opis|rekomendacja) 3) Co można poprawić (tabela: obszar|opis|rekomendacja) 4) Wnioski per faza projektu 5) Top 5 rekomendacji dla kolejnych projektów 6) Dobre praktyki techniczne 7) Dobre praktyki PM 8) Plan wdrożenia wniosków (tabela).`
+};
+
+let gDoc='charter',gContent='',gLoading=false;
+
+function selDoc(id){
+  document.querySelectorAll('.doc-li').forEach(e=>e.classList.remove('active'));
+  document.getElementById('gdoc-'+id).classList.add('active');
+  gDoc=id; gContent='';
+  const d=GDOCS[id];
+  document.getElementById('g-title').textContent=d.title;
+  document.getElementById('g-sub').textContent=d.sub;
+  document.getElementById('g-copy-btn').disabled=true;
+  document.getElementById('g-prog').style.width='0';
+  document.getElementById('g-preview').innerHTML=`<div class="preview-empty"><div class="preview-empty-icon"><i class="ti ti-file-text"></i></div><div class="preview-empty-txt">Kliknij „Generuj AI" aby wygenerować ${d.title}</div></div>`;
+}
+
+function gCtx(){
+  return [
+    document.getElementById('g-name').value&&`Projekt: ${document.getElementById('g-name').value}`,
+    document.getElementById('g-client').value&&`Klient: ${document.getElementById('g-client').value}`,
+    document.getElementById('g-process').value&&`Proces: ${document.getElementById('g-process').value}`,
+    document.getElementById('g-team').value&&`Zespół: ${document.getElementById('g-team').value}`,
+    document.getElementById('g-volume').value&&`Wolumen: ${document.getElementById('g-volume').value}`,
+    document.getElementById('g-time').value&&`Czas: ${document.getElementById('g-time').value}`,
+    document.getElementById('g-budget').value&&`Budżet: ${document.getElementById('g-budget').value}`,
+    document.getElementById('g-start').value&&`Start: ${document.getElementById('g-start').value}`,
+    document.getElementById('g-golive').value&&`Go-live: ${document.getElementById('g-golive').value}`,
+    document.getElementById('g-extra').value&&`Kontekst: ${document.getElementById('g-extra').value}`,
+  ].filter(Boolean).join('\n');
+}
+
+function mdToHTML(md){
+  return md
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^\|(.+)\|$/gm,m=>{
+      const cells=m.split('|').slice(1,-1).map(c=>c.trim());
+      return '<tr>'+cells.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+    })
+    .replace(/(<tr>.*<\/tr>\n?)+/gs,m=>`<table><tbody>${m}</tbody></table>`)
+    .replace(/^-\s+(.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)(\n(?!<li>)|$)/g,'<ul>$1</ul>\n')
+    .replace(/^\d+\.\s+(.+)$/gm,'<li>$1</li>')
+    .replace(/\n{2,}/g,'</p><p>')
+    .trim();
+}
+
+async function generateDoc(){
+  if(gLoading)return;
+  const ctx=gCtx();
+  const proj=document.getElementById('g-name').value||'Projekt';
+  gLoading=true; gContent='';
+  const btn=document.getElementById('g-gen-btn');
+  btn.disabled=true; btn.innerHTML='<i class="ti ti-loader" style="font-size:12px"></i> Generuję...';
+  document.getElementById('g-prog').style.width='30%';
+  const today=new Date().toLocaleDateString('pl-PL');
+  try{
+    const r=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        system:`Ekspert PMO i UiPath, SNOK Sp. z o.o. Tworzysz dokumenty projektowe. Język: polski, profesjonalny. Format: Markdown z nagłówkami, tabelami, listami. Data: ${today}. Firma: SNOK Sp. z o.o. Brakujące dane = [TBD]. Bez wstępów — tylko sam dokument.`,
+        messages:[{role:'user',content:`${GPROMPTS[gDoc]}\n\nKONTEKST:\n${ctx||'Brak danych — użyj [TBD]'}`}]})});
+    document.getElementById('g-prog').style.width='80%';
+    const d=await r.json();
+    gContent=d.content?.[0]?.text||(d.error?'Błąd API: '+d.error.message:'')||'';
+    if(!gContent && d.error) {
+      document.getElementById('g-preview').innerHTML=`<div class="preview-empty"><div class="preview-empty-icon"><i class="ti ti-alert-triangle"></i></div><div class="preview-empty-txt" style="color:var(--red)">Błąd API: ${d.error.message||'Nieznany błąd'}</div></div>`;
+      gLoading=false; btn.disabled=false; btn.innerHTML='<i class="ti ti-wand" style="font-size:12px"></i> Generuj ponownie ↗'; return;
+    }
+    const metaHTML=`<div class="doc-meta-bar">
+      <div class="doc-meta-item"><div class="doc-meta-lbl">Dokument</div><div class="doc-meta-val">${GDOCS[gDoc].title}</div></div>
+      <div class="doc-meta-item"><div class="doc-meta-lbl">Projekt</div><div class="doc-meta-val">${proj}</div></div>
+      <div class="doc-meta-item"><div class="doc-meta-lbl">Data</div><div class="doc-meta-val">${today}</div></div>
+      <div class="doc-meta-item"><div class="doc-meta-lbl">Autor</div><div class="doc-meta-val">SNOK PMO AI</div></div>
+    </div>`;
+    document.getElementById('g-preview').innerHTML=metaHTML+`<div class="doc-preview">${mdToHTML(gContent)}</div><div class="watermark">SNOK Sp. z o.o. | Rondo ONZ 1, 00-124 Warszawa | Wymaga weryfikacji PM przed wysłaniem</div>`;
+    document.getElementById('g-copy-btn').disabled=false;
+    document.getElementById('g-prog').style.width='100%';
+  }catch(e){
+    document.getElementById('g-preview').innerHTML=`<div class="preview-empty"><div class="preview-empty-icon"><i class="ti ti-alert-triangle"></i></div><div class="preview-empty-txt" style="color:var(--red)">Błąd połączenia z API Claude.</div></div>`;
+  }
+  gLoading=false;
+  btn.disabled=false; btn.innerHTML='<i class="ti ti-wand" style="font-size:12px"></i> Generuj ponownie ↗';
+  setTimeout(()=>{document.getElementById('g-prog').style.width='0';},1000);
+}
+
+function copyGen(){
+  if(!gContent)return;
+  navigator.clipboard.writeText(gContent).then(()=>{
+    const b=document.getElementById('g-copy-btn');
+    b.innerHTML='<i class="ti ti-check" style="font-size:12px"></i> Skopiowano';
+    setTimeout(()=>{b.innerHTML='<i class="ti ti-copy" style="font-size:12px"></i> Kopiuj';},2000);
+  });
+}
+
+// ═══════════════════════════════════════
+// KNOWLEDGE BASE
+// ═══════════════════════════════════════
+const ARTICLES=[
+  {id:1,cat:'pm',title:'Jak prawidłowo przygotować PDD dla projektu UiPath',date:'2026-03-15',author:'Jan K.',views:47,rating:5,tags:['pm','best'],summary:'Kompletny przewodnik po PDD dla projektów automatyzacji.',
+   sections:[{h:'Co to jest PDD i dlaczego jest krytyczny',p:'Process Design Document to fundament każdego projektu UiPath. Bez dobrego PDD developer buduje na złych założeniach.'},{h:'Obowiązkowe elementy PDD',ul:['Opis procesu AS-IS (nie TO-BE!) z krokami numerowanymi','Wolumen transakcji: dzienny/tygodniowy/miesięczny','Tabela kroków: krok | opis | czas | system | decyzja (T/N)','Katalog wyjątków biznesowych i systemowych','Sign-off klienta PRZED przekazaniem do devsów']},{h:'Najczęstszy błąd PMO',warn:'Przekazanie PDD do developmentu bez sign-off klienta. Developer interpretuje niejasności po swojemu — efekt: przeprojektowanie w UAT.'},{h:'Wskazówka SNOK',tip:'Zawsze rób "PDD review walkthrough" z SME przed sign-off. 1h spotkania oszczędza 2 tygodnie poprawek.'},{h:'Powiązane artykuły',related:[2,7]}]},
+  {id:2,cat:'tech',title:'REFramework — architektura i typowe pułapki',date:'2026-02-28',author:'Anna N.',views:93,rating:5,tags:['tech','best'],summary:'Praktyczny przewodnik po REFramework — kiedy używać, jak konfigurować.',
+   sections:[{h:'Kiedy stosować REFramework',p:'REFramework jest właściwy dla procesów transakcyjnych (queue-based). Dla prostych liniowych procesów REFramework dodaje zbędną złożoność.'},{h:'Krytyczna konfiguracja',ul:['MaxRetryNumber: domyślnie 3, dla SAP ustaw na 1','TransactionItemTimeout: max czas transakcji + 20% bufor','shouldMarkJobAsFaulted: true dla krytycznych procesów PROD']},{h:'Uwaga na retry logic',warn:'Nie umieszczaj business exceptions w pętli retry. BusinessRuleException powinien od razu przejść do SetTransactionStatus: Failed.'},{h:'Best practice',tip:'Zawsze testuj scenariusz "wszystkie transakcje fail" przed UAT.'},{h:'Powiązane artykuły',related:[3,7]}]},
+  {id:3,cat:'tech',title:'Obsługa wyjątków w UiPath — kompletny katalog',date:'2026-01-20',author:'Anna N.',views:61,rating:4,tags:['tech'],summary:'Klasyfikacja wyjątków, strategie obsługi i best practices.',
+   sections:[{h:'Trzy typy wyjątków',p:'Business Rule Exception (BRE): dane nieprawidłowe. System Exception: awaria aplikacji. Application Exception: podtyp dla konkretnej aplikacji.'},{h:'Strategia obsługi BRE',ul:['Natychmiastowy SetTransactionStatus: Failed','Log BRE z pełnym komunikatem','Nie zatrzymuj robota — przejdź do kolejnej transakcji']},{h:'Szablon komunikatu',code:'[ERROR][{TransactionID}] {TYP}: {komunikat}\nSystem: {aplikacja} | Dane: {dane}'},{h:'Powiązane artykuły',related:[2,9]}]},
+  {id:4,cat:'risk',title:'Top 7 ryzyk które zatopią projekt UiPath',date:'2026-04-02',author:'Jan K.',views:112,rating:5,tags:['risk'],summary:'Najczęstsze ryzyka z 15+ wdrożeń UiPath w SNOK.',
+   sections:[{h:'Ryzyko #1: Niestabilny UI',warn:'Zmiana wersji aplikacji w trakcie projektu = przeprojektowanie selektorów. Mitygacja: zamróź wersje środowisk w kontrakcie.'},{h:'Ryzyko #2: Brak SME',p:'Brak zaangażowania SME lub sprzeczne informacje. Mitygacja: SLA 24h dla SME w Project Charter.'},{h:'Ryzyko #3: Scope creep w UAT',warn:'"Przy okazji dodajcie..." w UAT = change request. Mitygacja: freeze scope przed UAT.'},{h:'Ryzyko #4: Brak danych testowych',p:'Mitygacja: dane od klienta min. 2 tygodnie przed UAT.'},{h:'Ryzyko #5: PROD różny od TEST',p:'Mitygacja: checklist środowiskowa min. 1 tydzień przed go-live.'},{h:'Powiązane artykuły',related:[5,10]}]},
+  {id:5,cat:'pm',title:'Jak przeprowadzić skuteczny kick-off meeting',date:'2026-03-01',author:'Maria W.',views:38,rating:4,tags:['pm'],summary:'Agenda, uczestnicy i pułapki kick-off projektów UiPath.',
+   sections:[{h:'Kto musi być',ul:['Sponsor projektu','PM SNOK i PM klienta','Lead Developer','SME procesu','UAT Owner (już na kick-off!)']},{h:'Najczęstszy błąd',warn:'Kick-off bez UAT Ownera. Dowiesz się 2 tygodnie przed UAT że "ta osoba jest na urlopie".'},{h:'Powiązane artykuły',related:[1,6]}]},
+  {id:6,cat:'pm',title:'UAT — jak przygotować klienta i uniknąć chaosu',date:'2026-02-10',author:'Jan K.',views:55,rating:5,tags:['pm','best'],summary:'Przewodnik po organizacji UAT — od planu do sign-off.',
+   sections:[{h:'Warunki wejścia do UAT',ul:['SIT z 0 defektami krytycznymi','Środowisko TEST stabilne','Dane testowe dostarczone','UAT Owner przeszkolony']},{h:'Struktura scenariusza',code:'ID: UAT-001\nDane: faktura_test.pdf\nOczekiwany wynik: Faktura w SAP\nStatus: PASS/FAIL'},{h:'Kryteria zaliczenia',ul:['0 defektów krytycznych','Pass rate min. 95%','Sign-off sponsora']},{h:'Powiązane artykuły',related:[1,4]}]},
+  {id:7,cat:'tech',title:'Selektory UiPath — strategie i debugowanie',date:'2026-01-05',author:'Piotr M.',views:78,rating:4,tags:['tech'],summary:'Jak pisać odporne selektory i radzić sobie ze zmianami UI.',
+   sections:[{h:'Hierarchia niezawodności',ul:['1. ID — najlepszy','2. Name + klasa CSS','3. Pozycja w drzewie — ryzykowny','4. Image recognition — ostateczność']},{h:'Dla SAP',tip:'Preferuj field-name i screen-id zamiast pozycji. Odporne na zmiany layoutu.'},{h:'Powiązane artykuły',related:[2,3]}]},
+  {id:8,cat:'best',title:'Standardy nazewnictwa w projektach UiPath SNOK',date:'2025-12-10',author:'Anna N.',views:44,rating:5,tags:['best','tech'],summary:'Konwencje nazewnictwa zmiennych, workflow i zasobów Orchestratora.',
+   sections:[{h:'Nazwy workflow',ul:['Main.xaml — główny workflow','Process.xaml — logika biznesowa','Helper_NazwaFunkcji.xaml — reusable components']},{h:'Zmienne',code:'in_NazwaParametru   -- wejściowy\nout_NazwaWyniku     -- wyjściowy\nstr_Nazwa           -- string\ndt_Nazwa            -- DataTable'},{h:'Assets Orchestrator',code:'[Projekt]_[Env]_[Typ]_[Opis]\nAP_PROD_Asset_SAPConnection'},{h:'Powiązane artykuły',related:[2,9]}]},
+  {id:9,cat:'best',title:'Code review checklist dla projektów UiPath',date:'2025-11-20',author:'Piotr M.',views:36,rating:4,tags:['best','tech'],summary:'Lista kontrolna do przeglądu kodu przed SIT.',
+   sections:[{h:'Architektura',ul:['Brak hard-coded wartości','Logika biznesowa poza Main.xaml','Reusable components wydzielone']},{h:'Bezpieczeństwo',ul:['Credentiale przez Credential Asset','Brak haseł w logach','Dane wrażliwe maskowane']},{h:'Powiązane artykuły',related:[2,8]}]},
+  {id:10,cat:'risk',title:'Postępowanie gdy UAT nie przechodzi',date:'2026-04-10',author:'Jan K.',views:29,rating:4,tags:['risk','pm'],summary:'Co robić gdy UAT wykazuje krytyczne defekty.',
+   sections:[{h:'Klasyfikacja defektów',ul:['Krytyczny: stop, fix, re-test','Wysoki: fix przed go-live','Średni: fix w sprint 1 po go-live']},{h:'Komunikacja do sponsora',warn:'Nigdy nie idź bez propozycji rozwiązania. Format: "Znaleźliśmy X, planujemy Y, wpływ Z, decyzja do [data]".'},{h:'Powiązane artykuły',related:[4,6]}]},
+  {id:11,cat:'pm',title:'Status reporting — raporty które sponsor przeczyta',date:'2026-01-15',author:'Maria W.',views:41,rating:4,tags:['pm'],summary:'Zasady skutecznego raportowania postępu projektu.',
+   sections:[{h:'Zasada piramidy',p:'Sponsor ma 3 minuty. Pierwsze 3 zdania: on-track / problem / potrzebna decyzja.'},{h:'Template',code:'STATUS: ZIELONY/ŻÓŁTY/CZERWONY\nOsiągnięcia: [2-3 zdania]\nRyzyka: [aktywne]\nDecyzje: [lista lub "brak"]\nNastępny kamień: [data+co]'},{h:'Powiązane artykuły',related:[5,12]}]},
+  {id:12,cat:'lesson',title:'Lessons learned: SAP AP automation (18 tygodni)',date:'2026-03-20',author:'Jan K.',views:67,rating:5,tags:['lesson','pm'],summary:'Wnioski z projektu AP w środowisku SAP — co poszło dobrze i co poprawić.',
+   sections:[{h:'Co poszło dobrze',ul:['Wczesne zaangażowanie SME','REFramework z dokumentacją — hand-off bez problemów','Code review co sprint — zero regresji w UAT']},{h:'Co poszło źle',ul:['Upgrade SAP w tygodniu 9 — 2 tygodnie przeprojektowania. Wniosek: zamrożenie środowisk w kontrakcie','Brak danych testowych — tydzień opóźnienia. Wniosek: dane jako deliverable klienta']},{h:'Powiązane artykuły',related:[2,4]}]},
+  {id:13,cat:'lesson',title:'Lessons learned: Document Understanding pilot',date:'2025-12-05',author:'Piotr M.',views:34,rating:4,tags:['lesson','tech'],summary:'Pilotaż DU dla faktur — wyniki i wnioski.',
+   sections:[{h:'Wyniki',p:'Accuracy: 94.2% przy 500 dokumentach. DU wymaga human-in-the-loop poniżej 90% confidence.'},{h:'Best practice',code:'> 90%: automatyczne\n85-90%: flag do review\n< 85%: Validation Station\n< 70%: odrzuć'},{h:'Powiązane artykuły',related:[3,9]}]},
+  {id:14,cat:'risk',title:'Bezpieczeństwo w projektach UiPath — ISO 27001',date:'2026-02-05',author:'Anna N.',views:52,rating:5,tags:['risk','tech'],summary:'Wymagania bezpieczeństwa zgodnie z ISO 27001 SNOK.',
+   sections:[{h:'Konto serwisowe',ul:['Dedykowane konto, nie osobiste','Minimalne uprawnienia','Rotacja hasła co 90 dni']},{h:'RODO',warn:'Robot nie może logować PESEL, IBAN w logach Orchestratora — naruszenie RODO. Używaj maskowania.'},{h:'Powiązane artykuły',related:[4,9]}]},
+  {id:15,cat:'tech',title:'Orchestrator — konfiguracja dla środowisk PROD',date:'2025-11-01',author:'Piotr M.',views:29,rating:4,tags:['tech'],summary:'Ustawienia Orchestratora dla PROD — monitoring i alerty.',
+   sections:[{h:'Monitoring minimum',ul:['Alert: job Faulted — natychmiastowy','Alert: queue SLA breach','Log retention: min. 90 dni']},{h:'Powiązane artykuły',related:[2,8]}]},
+  {id:16,cat:'pm',title:'Change Management przy wdrożeniu RPA',date:'2026-04-05',author:'Maria W.',views:21,rating:4,tags:['pm','risk'],summary:'Jak zarządzać zmianą organizacyjną przy robotyzacji.',
+   sections:[{h:'Dlaczego to ważne',p:'Brak change managementu = sabotaż UAT i opór przy wdrożeniu.'},{h:'Kluczowe działania',ul:['Komunikacja od sponsora: "robot pomaga, nie zastępuje"','Warsztaty wyjaśniające','Kanał feedbacku po go-live']},{h:'Powiązane artykuły',related:[4,5]}]},
+  {id:17,cat:'tool',title:'Kalkulacja ROI dla projektu UiPath',date:'2026-03-10',author:'Jan K.',views:88,rating:5,tags:['tool','pm'],summary:'Jak prawidłowo liczyć ROI i prezentować wyniki CFO.',
+   sections:[{h:'Składniki ROI',ul:['FTE savings: (czas_manualny - czas_robot) × wolumen × stawka','Error reduction: błędy × koszt naprawy']},{h:'Format CFO',code:'Inwestycja: X PLN\nKoszt roczny: Y PLN\nOszczędność: Z PLN\nPayback: (X+Y)/Z = N miesięcy'},{h:'Błąd',warn:'Liczenie 100% FTE savings. W praktyce robot przejmuje 60-80% czynności.'},{h:'Powiązane artykuły',related:[1,5]}]},
+  {id:18,cat:'best',title:'Przekazanie projektu do AMS — procedura SNOK',date:'2026-04-08',author:'Maria W.',views:19,rating:4,tags:['best','pm'],summary:'Checklist przy przekazaniu projektu do support/AMS.',
+   sections:[{h:'Kiedy zacząć',tip:'Runbook powinien powstawać równolegle z developmentem, nie po go-live.'},{h:'Dokumenty obowiązkowe',ul:['Runbook operacyjny','Exception catalog','SLA: czasy reakcji i rozwiązania']},{h:'SLA',code:'P1: reakcja 1h, fix 4h\nP2: reakcja 4h, fix 1 dzień\nP3: reakcja 1 dzień, fix 3 dni'},{h:'Powiązane artykuły',related:[4,12]}]}
+];
+
+const KB_CATS=[
+  {id:'all',label:'Wszystkie',icon:'ti-layout-grid'},
+  {id:'pm',label:'Zarządzanie PM',icon:'ti-clipboard-list'},
+  {id:'tech',label:'Techniczne UiPath',icon:'ti-code'},
+  {id:'risk',label:'Ryzyka i problemy',icon:'ti-shield-exclamation'},
+  {id:'best',label:'Best practices',icon:'ti-star'},
+  {id:'lesson',label:'Lessons learned',icon:'ti-school'},
+  {id:'tool',label:'Narzędzia PMO',icon:'ti-tool'}
+];
+const KB_TAG_CLS={pm:'k-pm',tech:'k-tech',risk:'k-risk',best:'k-best',lesson:'k-lesson',tool:'k-tool'};
+const KB_TAG_LBL={pm:'PM',tech:'Tech',risk:'Ryzyko',best:'Best practice',lesson:'Lesson',tool:'Narzędzie'};
+
+let kbCat='all',kbSel=null,kbMsgs=[],kbLoading=false,kbFiltered=[...ARTICLES];
+
+function renderKBCats(){
+  document.getElementById('kb-cats').innerHTML=KB_CATS.map(c=>{
+    const cnt=c.id==='all'?ARTICLES.length:ARTICLES.filter(a=>a.tags.includes(c.id)).length;
+    return `<div class="ph-item ${kbCat===c.id?'active':''}" onclick="kbFilterCat('${c.id}')">
+      <i class="ti ${c.icon}" style="font-size:12px;color:inherit"></i>
+      <div class="ph-info"><div class="ph-name" style="font-size:11px">${c.label}</div></div>
+      <span style="font-size:10px;background:var(--surface2);color:var(--text3);border-radius:8px;padding:1px 5px;margin-left:auto">${cnt}</span>
+    </div>`;
+  }).join('');
+}
+
+function kbFilterCat(cat){
+  kbCat=cat;
+  renderKBCats();
+  const q=document.getElementById('kb-search').value;
+  kbApplyFilters(q,cat);
+}
+
+function kbSearch(q){kbApplyFilters(q,kbCat);}
+
+function kbApplyFilters(q,cat){
+  kbFiltered=ARTICLES.filter(a=>{
+    const mc=cat==='all'||a.tags.includes(cat);
+    const mq=!q||a.title.toLowerCase().includes(q.toLowerCase())||a.summary.toLowerCase().includes(q.toLowerCase());
+    return mc&&mq;
+  });
+  renderKBList();
+  document.getElementById('kb-total').textContent=kbFiltered.length;
+}
+
+function renderKBList(){
+  const el=document.getElementById('kb-list');
+  if(!kbFiltered.length){el.innerHTML=`<div class="kb-list-head"><span>0 wyników</span></div><div style="padding:24px;text-align:center;font-size:12px;color:var(--text3)">Brak artykułów</div>`;return;}
+  el.innerHTML=`<div class="kb-list-head"><span>${kbFiltered.length} artykuł${kbFiltered.length===1?'':'ów'}</span></div>`+
+    kbFiltered.map(a=>`<div class="art-card ${kbSel===a.id?'sel':''}" onclick="kbSelectArt(${a.id})">
+      <div class="art-title">${a.title}</div>
+      <div class="art-meta">
+        ${a.tags.slice(0,2).map(t=>`<span class="kb-tag ${KB_TAG_CLS[t]||'k-pm'}">${KB_TAG_LBL[t]||t}</span>`).join('')}
+        <span class="art-date">${a.date}</span>
+        <span class="art-stars">${'★'.repeat(a.rating)+'☆'.repeat(5-a.rating)}</span>
+        <span class="art-views"><i class="ti ti-eye" style="font-size:10px"></i>${a.views}</span>
+      </div></div>`).join('');
+}
+
+function kbSelectArt(id){
+  kbSel=id; renderKBList();
+  const a=ARTICLES.find(x=>x.id===id);if(!a)return;
+  let sHTML='';
+  a.sections.forEach(s=>{
+    sHTML+=`<div class="dc-section"><div class="dc-h2">${s.h}</div>`;
+    if(s.p)sHTML+=`<div class="dc-p">${s.p}</div>`;
+    if(s.ul)sHTML+=`<ul class="dc-ul">${s.ul.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+    if(s.warn)sHTML+=`<div class="dc-warn"><i class="ti ti-alert-triangle" style="font-size:12px;margin-right:5px"></i>${s.warn}</div>`;
+    if(s.tip)sHTML+=`<div class="dc-tip"><i class="ti ti-bulb" style="font-size:12px;margin-right:5px"></i>${s.tip}</div>`;
+    if(s.code)sHTML+=`<div class="dc-code">${s.code.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}</div>`;
+    if(s.related){
+      const links=s.related.map(rid=>{const ra=ARTICLES.find(x=>x.id===rid);return ra?`<div class="related-link" onclick="kbSelectArt(${rid})"><i class="ti ti-arrow-right" style="font-size:11px"></i>${ra.title}</div>`:''}).join('');
+      sHTML+=`<div class="related-list">${links}</div>`;
+    }
+    sHTML+='</div>';
+  });
+  document.getElementById('kb-detail').innerHTML=`
+    <div class="kb-detail-head">
+      <div class="kb-detail-title">${a.title}</div>
+      <div class="art-meta" style="margin-bottom:8px">
+        ${a.tags.map(t=>`<span class="kb-tag ${KB_TAG_CLS[t]||'k-pm'}">${KB_TAG_LBL[t]||t}</span>`).join('')}
+        <span style="font-size:11px;color:var(--text3)">Autor: ${a.author}</span>
+        <span style="font-size:11px;color:var(--text3)">${a.date}</span>
+        <span class="art-stars" style="font-size:11px">${'★'.repeat(a.rating)+'☆'.repeat(5-a.rating)}</span>
+        <span class="art-views" style="font-size:11px"><i class="ti ti-eye" style="font-size:11px"></i>${a.views}</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn" style="font-size:10px;padding:4px 9px" onclick="kbAskAbout('${a.title.replace(/'/g,"\\'")}')"><i class="ti ti-message-circle" style="font-size:11px"></i> Zapytaj AI o artykuł</button>
+      </div>
+    </div>
+    <div class="kb-detail-content">${sHTML}</div>`;
+  a.views++;
+}
+
+function kbAskAbout(title){
+  document.getElementById('kb-ai-panel').style.display='block';
+  document.getElementById('kb-ai-inp').value=`Powiedz mi więcej o: ${title}`;
+  kbAsk();
+}
+
+function kbToggleAI(){
+  const p=document.getElementById('kb-ai-panel');
+  p.style.display=p.style.display==='none'?'block':'none';
+}
+
+async function kbAsk(){
+  if(kbLoading)return;
+  const inp=document.getElementById('kb-ai-inp');
+  const q=inp.value.trim();if(!q)return;
+  inp.value='';kbLoading=true;
+  kbMsgs.push({r:'usr',t:q});
+  kbMsgs.push({r:'bot',t:'Przeszukuję bazę...',load:true});
+  renderKBAI();
+  const rel=ARTICLES.filter(a=>q.toLowerCase().split(' ').some(w=>w.length>3&&(a.title.toLowerCase().includes(w)||a.summary.toLowerCase().includes(w)))).slice(0,4).map(a=>a.title).join(', ');
+  try{
+    const stripHtml2=s=>s.replace(/<[^>]*>/g,'');
+    const kbHistory=kbMsgs.filter(m=>!m.load&&m.r==='usr').map(m=>({role:'user',content:stripHtml2(m.t)}));
+    const r=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        system:`Ekspert PMO i UiPath SNOK. Baza wiedzy: PDD, REFramework, wyjatki, ryzyka, UAT, selektory, standardy, code review, bezpieczenstwo ISO 27001, Orchestrator, change management, ROI, AMS. Powiazane artykuly: ${rel||'brak'}. Odpowiadaj po polsku, konkretnie, max 4 zdania lub lista. Na koncu jedno pytanie poglebiajace.`,
+        messages:kbHistory.length?kbHistory:[{role:'user',content:q}]})});
+    const d=await r.json();
+    kbMsgs=kbMsgs.filter(m=>!m.load);
+    if(d.content?.[0]?.text){
+      kbMsgs.push({r:'bot',t:d.content[0].text});
+    } else {
+      kbMsgs.push({r:'bot',t:'Błąd API: '+(d.error?.message||JSON.stringify(d))});
+    }
+  }catch(e){kbMsgs=kbMsgs.filter(m=>!m.load);kbMsgs.push({r:'bot',t:'Błąd połączenia: '+e.message});}
+  kbLoading=false;renderKBAI();
+}
+
+function renderKBAI(){
+  const el=document.getElementById('kb-ai-msgs');
+  el.innerHTML=kbMsgs.map(m=>`<div class="ai-msg ${m.r==='usr'?'usr':'bot'} ${m.load?'load':''}">${m.t}</div>`).join('');
+  el.scrollTop=9999;
+}
+
+function kbShowAdd(){
+  kbSel=null;renderKBList();
+  document.getElementById('kb-detail').innerHTML=`
+    <div class="kb-detail-head"><div class="kb-detail-title">Dodaj nowy artykuł</div></div>
+    <div class="add-form">
+      <div style="font-size:11px;color:var(--text2);line-height:1.5">Podziel się wiedzą z zespołem — wniosek z projektu, rozwiązanie problemu, odkryta best practice.</div>
+      <div><div class="field-lbl">Tytuł <span class="req-star">*</span></div><input class="field-inp" id="kb-nt" placeholder="Konkretny tytuł opisujący problem lub rozwiązanie"></div>
+      <div class="form-row-2">
+        <div style="flex:1"><div class="field-lbl">Kategoria</div><select class="form-sel" id="kb-nc"><option value="pm">Zarządzanie PM</option><option value="tech">Techniczne UiPath</option><option value="risk">Ryzyka</option><option value="best">Best practice</option><option value="lesson">Lessons learned</option><option value="tool">Narzędzia PMO</option></select></div>
+        <div style="flex:1"><div class="field-lbl">Autor</div><input class="field-inp" id="kb-na" placeholder="Twoje imię"></div>
+      </div>
+      <div><div class="field-lbl">Streszczenie <span class="req-star">*</span></div><input class="field-inp" id="kb-ns" placeholder="Co czytelnik dowie się z artykułu?"></div>
+      <div><div class="field-lbl">Treść <span class="req-star">*</span></div><textarea class="field-inp form-ta" id="kb-ncont" placeholder="Opisz problem, kontekst, rozwiązanie i wnioski."></textarea></div>
+      <div><div class="field-lbl">Ostrzeżenie (opcjonalnie)</div><input class="field-inp" id="kb-nw" placeholder="Na co uważać?"></div>
+      <div><div class="field-lbl">Wskazówka (opcjonalnie)</div><input class="field-inp" id="kb-ntip" placeholder="Szybki tip z doświadczenia"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-green" onclick="kbSaveArt()"><i class="ti ti-check" style="font-size:11px"></i> Zapisz artykuł</button>
+        <button class="btn" onclick="kbCancelAdd()">Anuluj</button>
+      </div>
+    </div>`;
+}
+
+function kbSaveArt(){
+  const title=document.getElementById('kb-nt').value.trim();
+  const summary=document.getElementById('kb-ns').value.trim();
+  const content=document.getElementById('kb-ncont').value.trim();
+  if(!title||!summary||!content){alert('Wypełnij wymagane pola: tytuł, streszczenie i treść.');return;}
+  const cat=document.getElementById('kb-nc').value;
+  const warn=document.getElementById('kb-nw').value.trim();
+  const tip=document.getElementById('kb-ntip').value.trim();
+  const newId=Math.max(...ARTICLES.map(a=>a.id))+1;
+  const sections=[{h:'Opis i rozwiązanie',p:content}];
+  if(warn)sections.push({h:'Uwaga',warn});
+  if(tip)sections.push({h:'Wskazówka',tip});
+  ARTICLES.push({id:newId,cat,title,date:new Date().toISOString().split('T')[0],author:document.getElementById('kb-na').value.trim()||'Anonim',views:1,rating:4,tags:[cat],summary,sections});
+  document.getElementById('kb-total').textContent=ARTICLES.length;
+  kbFilterCat(kbCat);
+  kbSelectArt(newId);
+}
+
+function kbCancelAdd(){
+  document.getElementById('kb-detail').innerHTML=`<div class="kb-empty" style="flex:1;display:flex"><div class="kb-empty-icon"><i class="ti ti-book-2"></i></div><div class="kb-empty-txt">Wybierz artykuł z listy</div></div>`;
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+selPhase(0);
+renderKBCats();
+renderKBList();
+
+
+
+</script>
+</body>
+</html>
